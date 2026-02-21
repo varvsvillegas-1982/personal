@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Productos Personalizados</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #1e1e2e; color: #e2e8f0; min-height: 100vh; }
+
+  header { background: #7c3aed; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 20px; color: white; }
+  header p  { font-size: 13px; color: #c4b5fd; }
+
+  .toolbar { padding: 10px 16px; background: #1e1e2e; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 7px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .btn-purple { background: #7c3aed; color: white; }
+  .btn-dark   { background: #2a2a3e; color: #e2e8f0; }
+  .btn:hover  { opacity: .85; }
+
+  .main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 16px; max-width: 1100px; margin: auto; }
+  @media(max-width:760px){ .main { grid-template-columns: 1fr; } }
+
+  .panel { background: #2a2a3e; border-radius: 10px; padding: 16px; border: 1px solid #3f3f5a; }
+  .panel h2 { font-size: 13px; color: #a78bfa; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+
+  label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 4px; }
+  input[type=text], input[type=number] {
+    width: 100%; padding: 8px 10px; background: #1e1e2e; border: 1px solid #3f3f5a;
+    border-radius: 6px; color: #e2e8f0; font-size: 14px; outline: none;
+  }
+  input:focus { border-color: #7c3aed; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+  /* Sección costos */
+  .seccion { margin-bottom: 14px; }
+  .seccion-header { display: flex; align-items: center; justify-content: space-between;
+    background: #1e1e2e; border-radius: 6px 6px 0 0; padding: 8px 12px;
+    cursor: pointer; user-select: none; }
+  .seccion-header span { font-size: 13px; font-weight: 600; color: #a78bfa; }
+  .seccion-header .toggle { color: #94a3b8; font-size: 16px; }
+  .seccion-body { background: #1a1a2e; border: 1px solid #3f3f5a; border-top: none;
+    border-radius: 0 0 6px 6px; padding: 10px; display: none; }
+  .seccion-body.open { display: block; }
+
+  .item-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .item-row input.nombre { flex: 1; }
+  .item-row .simbolo { color: #94a3b8; font-size: 14px; }
+  .item-row input.monto { width: 110px; text-align: right; color: #a78bfa; font-weight: 700; }
+  .btn-del { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 16px; padding: 0 4px; line-height: 1; }
+  .btn-add { background: #7c3aed; color: white; border: none; border-radius: 5px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  .btn-add:hover { background: #a78bfa; }
+
+  /* Margen */
+  .margen-row { display: flex; align-items: center; gap: 12px; }
+  .margen-row input[type=range] { flex: 1; accent-color: #7c3aed; }
+  .margen-val { font-size: 22px; font-weight: 700; color: #f59e0b; width: 64px; text-align: right; }
+
+  /* Resultados */
+  .resultado-item { display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid #3f3f5a; }
+  .resultado-item:last-child { border: none; }
+  .resultado-item .etiq { font-size: 13px; color: #94a3b8; }
+  .resultado-item .val  { font-size: 15px; font-weight: 700; color: #e2e8f0; }
+  .resultado-item .val.green  { color: #22c55e; }
+  .resultado-item .val.yellow { color: #f59e0b; }
+  .resultado-item .val.purple { color: #a78bfa; }
+  .resultado-final { background: #2d1f4e; border-radius: 8px; padding: 14px;
+    text-align: center; margin-top: 10px; }
+  .resultado-final .etiq { font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
+  .resultado-final .val  { font-size: 30px; font-weight: 700; color: white; }
+
+  .nota { font-size: 11px; color: #64748b; text-align: center; margin-top: 8px; }
+
+  hr { border: none; border-top: 1px solid #3f3f5a; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🎨 Calculadora de Productos Personalizados</h1>
+    <p>Tazas, sublimación y más · IVA 13%</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="btn btn-purple" onclick="guardar()">💾 Guardar</button>
+  <button class="btn btn-dark"   onclick="cargar()">📂 Cargar</button>
+  <button class="btn btn-dark"   onclick="limpiar()">🗑 Limpiar</button>
+  <button class="btn btn-dark"   onclick="imprimirResumen()">🖨 Imprimir resumen</button>
+</div>
+
+<div class="main">
+
+  <!-- ─── COLUMNA IZQUIERDA ─── -->
+  <div>
+
+    <!-- Info básica -->
+    <div class="panel" style="margin-bottom:16px">
+      <h2>Información del producto</h2>
+      <div class="row2">
+        <div>
+          <label>Nombre del producto</label>
+          <input type="text" id="nombre" value="Taza personalizada" oninput="calcular()">
+        </div>
+        <div>
+          <label>Cantidad a producir</label>
+          <input type="number" id="cantidad" value="1" min="1" oninput="calcular()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Secciones de costos -->
+    <div class="panel">
+      <h2>Costos de producción</h2>
+      <div id="secciones"></div>
+    </div>
+
+    <!-- Margen -->
+    <div class="panel" style="margin-top:16px">
+      <h2>Margen de ganancia</h2>
+      <div class="margen-row">
+        <input type="range" id="margen" min="1" max="300" value="40" oninput="actualizarMargen()">
+        <div class="margen-val" id="margenVal">40%</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── COLUMNA DERECHA: RESULTADOS ─── -->
+  <div>
+    <div class="panel" style="position:sticky;top:16px">
+      <h2>Resumen de precios</h2>
+
+      <div class="resultado-item">
+        <span class="etiq">Costo por unidad</span>
+        <span class="val" id="r_costo_u">₡ 0.00</span>
+      </div>
+      <div class="resultado-item">
+        <span class="etiq">Costo total (<span id="r_cant_lbl">1</span> und.)</span>
+        <span class="val" id="r_costo_t">₡ 0.00</span>
+      </div>
+
+      <hr>
+
+      <div class="resultado-item">
+        <span class="etiq">Precio venta (sin IVA)</span>
+        <span class="val purple" id="r_sin_iva">₡ 0.00</span>
+      </div>
+      <div class="resultado-item">
+        <span class="etiq">Ganancia neta / unidad</span>
+        <span class="val green" id="r_ganancia">₡ 0.00</span>
+      </div>
+      <div class="resultado-item">
+        <span class="etiq">Rentabilidad real</span>
+        <span class="val green" id="r_rent">0.0 %</span>
+      </div>
+
+      <hr>
+
+      <div class="resultado-item">
+        <span class="etiq">IVA 13%</span>
+        <span class="val yellow" id="r_iva">₡ 0.00</span>
+      </div>
+
+      <div class="resultado-final">
+        <div class="etiq">PRECIO FINAL AL CLIENTE</div>
+        <div class="val" id="r_final">₡ 0.00</div>
+      </div>
+
+      <p class="nota">* El precio ya incluye el IVA 13% que paga el cliente.</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ─── DATOS DE SECCIONES ───────────────────────────────────
+const SECCIONES = [
+  { id:"materiales", nombre:"Materiales",
+    items:[{n:"Taza en blanco",v:1500},{n:"Tinta / sublimación",v:300},{n:"Papel transfer",v:150}] },
+  { id:"mano_obra",  nombre:"Mano de obra",
+    items:[{n:"Diseño",v:500},{n:"Impresión y prensado",v:400}] },
+  { id:"empaque",    nombre:"Empaque & Envío",
+    items:[{n:"Caja / bolsa",v:200},{n:"Envío / transporte",v:0}] },
+  { id:"fijos",      nombre:"Costos fijos (por unidad)",
+    items:[{n:"Electricidad",v:80},{n:"Comisiones / plataforma",v:0}] },
+  { id:"otros",      nombre:"Otros costos", items:[] },
+];
+
+// ─── RENDER ──────────────────────────────────────────────
+function renderSecciones(data) {
+  const cont = document.getElementById('secciones');
+  cont.innerHTML = '';
+  (data || SECCIONES).forEach(sec => {
+    const div = document.createElement('div');
+    div.className = 'seccion';
+    div.id = 'sec_' + sec.id;
+    div.innerHTML = `
+      <div class="seccion-header" onclick="toggleSec('${sec.id}')">
+        <span>${sec.nombre}</span>
+        <span class="toggle" id="tog_${sec.id}">▶</span>
+      </div>
+      <div class="seccion-body open" id="body_${sec.id}">
+        <div id="items_${sec.id}"></div>
+        <button class="btn-add" onclick="addItem('${sec.id}')">+ Agregar ítem</button>
+      </div>`;
+    cont.appendChild(div);
+    (sec.items || []).forEach(it => addItemData(sec.id, it.n, it.v));
+  });
+  calcular();
+}
+
+function toggleSec(id) {
+  const body = document.getElementById('body_' + id);
+  const tog  = document.getElementById('tog_'  + id);
+  const open = body.classList.toggle('open');
+  tog.textContent = open ? '▼' : '▶';
+}
+
+let itemCounter = 0;
+function addItem(secId, nombre='', valor='') {
+  addItemData(secId, nombre, valor);
+  calcular();
+}
+function addItemData(secId, nombre, valor) {
+  const cont = document.getElementById('items_' + secId);
+  const id   = 'it_' + (itemCounter++);
+  const row  = document.createElement('div');
+  row.className = 'item-row';
+  row.id = id;
+  row.innerHTML = `
+    <input class="nombre" type="text"   placeholder="Descripción" value="${nombre}"
+           oninput="calcular()">
+    <span class="simbolo">₡</span>
+    <input class="monto"  type="number" placeholder="0.00"  value="${valor !== '' ? valor : ''}"
+           min="0" step="0.01" oninput="calcular()">
+    <button class="btn-del" onclick="document.getElementById('${id}').remove();calcular()">✕</button>`;
+  cont.appendChild(row);
+}
+
+// ─── CÁLCULO ─────────────────────────────────────────────
+const IVA = 0.13;
+
+function totalSeccion(secId) {
+  let t = 0;
+  document.querySelectorAll(`#items_${secId} .monto`).forEach(i => {
+    t += parseFloat(i.value) || 0;
+  });
+  return t;
+}
+
+function calcular() {
+  const cantidad = Math.max(1, parseInt(document.getElementById('cantidad').value) || 1);
+  const margen   = parseFloat(document.getElementById('margen').value) || 0;
+
+  const costo_u = ['materiales','mano_obra','empaque','fijos','otros']
+                    .reduce((s, id) => s + totalSeccion(id), 0);
+
+  const precio_sin = costo_u * (1 + margen / 100);
+  const iva        = precio_sin * IVA;
+  const precio_con = precio_sin + iva;
+  const ganancia   = precio_sin - costo_u;
+  const rent       = costo_u > 0 ? ganancia / costo_u * 100 : 0;
+
+  const fmt = v => '₡ ' + v.toLocaleString('es-CR', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  document.getElementById('r_costo_u').textContent  = fmt(costo_u);
+  document.getElementById('r_costo_t').textContent  = fmt(costo_u * cantidad);
+  document.getElementById('r_cant_lbl').textContent = cantidad;
+  document.getElementById('r_sin_iva').textContent  = fmt(precio_sin);
+  document.getElementById('r_ganancia').textContent = fmt(ganancia);
+  document.getElementById('r_rent').textContent     = rent.toFixed(1) + ' %';
+  document.getElementById('r_iva').textContent      = fmt(iva);
+  document.getElementById('r_final').textContent    = fmt(precio_con);
+}
+
+function actualizarMargen() {
+  document.getElementById('margenVal').textContent =
+    document.getElementById('margen').value + '%';
+  calcular();
+}
+
+// ─── GUARDAR / CARGAR ────────────────────────────────────
+function getEstado() {
+  return {
+    nombre:   document.getElementById('nombre').value,
+    cantidad: document.getElementById('cantidad').value,
+    margen:   document.getElementById('margen').value,
+    secciones: SECCIONES.map(s => ({
+      id: s.id, nombre: s.nombre,
+      items: [...document.querySelectorAll(`#items_${s.id} .item-row`)].map(row => ({
+        n: row.querySelector('.nombre').value,
+        v: row.querySelector('.monto').value
+      }))
+    }))
+  };
+}
+
+function guardar() {
+  const data = JSON.stringify(getEstado(), null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (document.getElementById('nombre').value || 'producto') + '.json';
+  a.click();
+}
+
+function cargar() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        document.getElementById('nombre').value   = d.nombre   || '';
+        document.getElementById('cantidad').value = d.cantidad || 1;
+        document.getElementById('margen').value   = d.margen   || 40;
+        document.getElementById('margenVal').textContent = (d.margen || 40) + '%';
+        renderSecciones(d.secciones);
+      } catch { alert('Archivo inválido.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function limpiar() {
+  if (!confirm('¿Borrar todos los datos?')) return;
+  document.getElementById('nombre').value   = 'Nuevo producto';
+  document.getElementById('cantidad').value = 1;
+  document.getElementById('margen').value   = 40;
+  document.getElementById('margenVal').textContent = '40%';
+  renderSecciones(SECCIONES.map(s => ({...s, items:[]})));
+}
+
+function imprimirResumen() {
+  window.print();
+}
+
+// ─── INICIO ──────────────────────────────────────────────
+renderSecciones();
+</script>
+</body>
+</html>
