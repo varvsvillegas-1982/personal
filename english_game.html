@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Costa Rica Explorer 🐸 — English Learning Game</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-1:  #00b894;
+    --green-2:  #55efc4;
+    --yellow-1: #fdcb6e;
+    --yellow-2: #ffeaa7;
+    --blue-1:   #0984e3;
+    --blue-2:   #74b9ff;
+    --coral:    #e17055;
+    --purple:   #a29bfe;
+    --dark-bg:  #1a1a2e;
+    --mid-bg:   #16213e;
+    --card-bg:  #2d2d44;
+    --card-b:   #3f3f5a;
+    --text:     #f0f0f0;
+    --text-dim: #94a3b8;
+    --correct:  #00cec9;
+    --wrong:    #d63031;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--dark-bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 16px;
+    overflow: hidden;
+  }
+
+  section[id^="screen-"] {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 32px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 500px;
+    padding: 0 16px;
+  }
+
+  /* ── HUB ─────────────────────────────────── */
+  #screen-hub {
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+  }
+
+  .hub-header {
+    text-align: center;
+    padding: 32px 16px 20px;
+  }
+
+  .hub-mascot { font-size: 64px; line-height: 1; animation: bounce 2s infinite; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .hub-title {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--green-2), var(--yellow-1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-top: 8px;
+  }
+
+  .hub-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+  .hub-total {
+    display: inline-block;
+    margin-top: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .hub-total span { color: var(--yellow-1); }
+
+  .progress-section {
+    width: 100%;
+    max-width: 500px;
+    padding: 0 16px 16px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--card-b);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-1), var(--green-2));
+    border-radius: 5px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .game-cards {
+    width: 100%;
+    max-width: 500px;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .game-card {
+    border-radius: 18px;
+    padding: 20px;
+    background: var(--card-bg);
+    border: 2px solid var(--card-b);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  #card-1::before { background: linear-gradient(90deg, var(--blue-1), var(--blue-2)); }
+  #card-2::before { background: linear-gradient(90deg, var(--green-1), var(--green-2)); }
+  #card-3::before { background: linear-gradient(90deg, var(--coral), var(--yellow-1)); }
+
+  .game-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .game-card:active { transform: translateY(0); }
+
+  .card-icon { font-size: 40px; flex-shrink: 0; }
+
+  .card-info { flex: 1; }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-desc { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+
+  .card-stars { font-size: 18px; margin-top: 6px; }
+
+  .btn-review {
+    margin-top: 16px;
+    max-width: 500px;
+    width: calc(100% - 32px);
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid var(--card-b);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-review:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* ── GAME HEADER ─────────────────────────── */
+  .game-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    background: rgba(26,26,46,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--card-b);
+    z-index: 10;
+  }
+
+  .btn-back {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    color: var(--text-dim);
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .btn-back:hover { border-color: var(--blue-2); color: var(--blue-2); }
+
+  .header-title { font-size: 15px; font-weight: 700; }
+
+  .header-score {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--yellow-1);
+  }
+
+  /* ── WORD MATCH ───────────────────────────── */
+  #screen-match { background: var(--dark-bg); }
+
+  .match-instructions {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .match-grid {
+    width: 100%;
+    max-width: 500px;
+    padding: 8px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .match-card {
+    border-radius: 14px;
+    padding: 14px 8px;
+    background: var(--card-bg);
+    border: 2px solid var(--card-b);
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .match-card .card-emoji-lg { font-size: 28px; }
+  .match-card .card-hint { font-size: 11px; color: var(--text-dim); }
+
+  .match-card:hover:not(.disabled):not(.correct) {
+    border-color: var(--blue-2);
+    transform: scale(1.03);
+  }
+
+  .match-card.selected { border-color: var(--blue-2); background: #1d3557; transform: scale(1.05); }
+  .match-card.correct  { border-color: var(--correct); background: #003d3d; animation: pop 0.3s ease; pointer-events: none; }
+  .match-card.wrong    { border-color: var(--wrong); animation: shake 0.35s ease; }
+  .match-card.disabled { opacity: 0.35; pointer-events: none; }
+
+  .match-feedback {
+    padding: 8px 16px;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 600;
+    min-height: 30px;
+    color: var(--text-dim);
+  }
+
+  .match-round-info {
+    padding: 4px 16px 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  /* ── FILL IN THE BLANK ─────────────────────── */
+  #screen-fill { background: var(--dark-bg); }
+
+  .fill-progress {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px 16px 4px;
+  }
+
+  .fill-progress-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--card-b);
+    overflow: hidden;
+  }
+
+  .fill-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-1), var(--green-2));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .fill-q-counter {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: right;
+    padding: 4px 16px 0;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .fill-sentence-wrap {
+    width: 100%;
+    max-width: 500px;
+    padding: 20px 16px 12px;
+  }
+
+  .fill-sentence {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 18px;
+    line-height: 1.7;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    background: var(--card-b);
+    border-radius: 6px;
+    padding: 2px 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    font-size: 18px;
+    min-width: 80px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .blank-slot.correct { background: #003d3d; color: var(--correct); border: 1px solid var(--correct); }
+  .blank-slot.wrong   { background: #3d0000; color: var(--wrong);   border: 1px solid var(--wrong); }
+
+  .fill-options {
+    width: 100%;
+    max-width: 500px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .fill-btn {
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--card-b);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .fill-btn:hover:not(:disabled) { border-color: var(--green-1); background: #003d2a; }
+  .fill-btn.correct { border-color: var(--correct); background: #003d3d; color: var(--correct); }
+  .fill-btn.wrong   { border-color: var(--wrong);   background: #3d0000; color: var(--wrong); animation: shake 0.35s; }
+  .fill-btn:disabled { cursor: default; }
+
+  .fill-hint-area {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn-hint {
+    background: transparent;
+    border: 1px solid var(--card-b);
+    color: var(--text-dim);
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+    align-self: flex-start;
+  }
+
+  .btn-hint:hover { border-color: var(--yellow-1); color: var(--yellow-1); }
+
+  .hint-text {
+    font-size: 13px;
+    color: var(--yellow-1);
+    background: rgba(253, 203, 110, 0.1);
+    border: 1px solid rgba(253, 203, 110, 0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: none;
+  }
+
+  .fill-feedback {
+    width: 100%;
+    max-width: 500px;
+    padding: 6px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 28px;
+    text-align: center;
+  }
+
+  /* ── QUIZ ──────────────────────────────────── */
+  #screen-quiz { background: var(--dark-bg); }
+
+  .quiz-progress {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px 16px 4px;
+  }
+
+  .quiz-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 16px 16px 8px;
+  }
+
+  .quiz-emoji-big {
+    text-align: center;
+    font-size: 56px;
+    padding: 12px 0 4px;
+    line-height: 1;
+  }
+
+  .quiz-question {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    border-radius: 16px;
+    padding: 18px 20px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+    margin-top: 12px;
+  }
+
+  .quiz-options {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-btn {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--card-b);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .quiz-btn:hover:not(:disabled) { border-color: var(--coral); background: #2a1a10; }
+  .quiz-btn.correct { border-color: var(--correct); background: #003d3d; color: var(--correct); }
+  .quiz-btn.wrong   { border-color: var(--wrong);   background: #3d0000; color: var(--wrong); animation: shake 0.35s; }
+  .quiz-btn:disabled { cursor: default; }
+
+  .quiz-feedback {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px 16px 4px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    min-height: 28px;
+  }
+
+  .quiz-q-counter {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: right;
+    padding: 4px 16px 0;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  /* ── VOCABULARY REVIEW ─────────────────────── */
+  #screen-review { background: var(--dark-bg); }
+
+  .tab-bar {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px 4px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: 1px solid var(--card-b);
+    background: var(--card-bg);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active { border-color: var(--green-1); color: var(--green-1); background: rgba(0,184,148,0.1); }
+  .tab-btn:hover:not(.active) { border-color: var(--text-dim); color: var(--text); }
+
+  .review-grid {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .review-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    border-radius: 14px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .review-emoji { font-size: 30px; }
+  .review-word  { font-size: 15px; font-weight: 700; color: var(--text); }
+  .review-hint  { font-size: 12px; color: var(--yellow-1); font-weight: 600; }
+  .review-extra { font-size: 11px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+
+  /* ── RESULT ────────────────────────────────── */
+  #screen-result {
+    background: linear-gradient(160deg, #1a1a2e 0%, #0f3460 100%);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .result-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 32px 24px;
+    gap: 16px;
+    max-width: 400px;
+    width: 100%;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .result-mascot { font-size: 72px; line-height: 1; }
+
+  .result-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .result-score {
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    border-radius: 16px;
+    padding: 18px 32px;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .big-score {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    display: block;
+  }
+
+  .result-stars { display: flex; gap: 8px; justify-content: center; }
+
+  .star {
+    font-size: 40px;
+    opacity: 0;
+    animation: starPop 0.4s ease forwards;
+  }
+
+  .star.empty { opacity: 0.25; filter: grayscale(1); }
+
+  .result-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--green-1), var(--blue-1));
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid var(--card-b);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* ── TOAST ─────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-bg);
+    border: 1px solid var(--card-b);
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 1000;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  #toast.show { opacity: 1; }
+  #toast.success { border-color: var(--correct); color: var(--correct); }
+  #toast.error   { border-color: var(--wrong);   color: var(--wrong); }
+  #toast.info    { border-color: var(--yellow-1); color: var(--yellow-1); }
+
+  /* ── ANIMATIONS ─────────────────────────────── */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-7px); }
+    40%,80% { transform: translateX(7px); }
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes starPop {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    60%  { transform: scale(1.25) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────── */
+  @media (min-width: 520px) {
+    .review-grid { grid-template-columns: repeat(3, 1fr); }
+    .fill-options { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HUB ──────────────────────────────────── -->
+<section id="screen-hub">
+  <div class="hub-header">
+    <div class="hub-mascot">🐸</div>
+    <div class="hub-title">Costa Rica Explorer</div>
+    <div class="hub-subtitle">🇨🇷 English Learning Game · 5to Grado</div>
+    <div class="hub-total">Total Stars: <span id="total-stars">0</span> / 9 ⭐</div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Overall Progress</span>
+      <span id="overall-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="overall-fill"></div>
+    </div>
+  </div>
+
+  <div class="game-cards">
+    <div class="game-card" id="card-1">
+      <div class="card-icon">🃏</div>
+      <div class="card-info">
+        <div class="card-title">Word Match</div>
+        <div class="card-desc">Match emoji cards to English words</div>
+        <div class="card-stars" id="stars-1">☆☆☆</div>
+      </div>
+    </div>
+
+    <div class="game-card" id="card-2">
+      <div class="card-icon">✏️</div>
+      <div class="card-info">
+        <div class="card-title">Fill the Blank</div>
+        <div class="card-desc">Complete sentences about Costa Rica</div>
+        <div class="card-stars" id="stars-2">☆☆☆</div>
+      </div>
+    </div>
+
+    <div class="game-card" id="card-3">
+      <div class="card-icon">🧠</div>
+      <div class="card-info">
+        <div class="card-title">Quiz Time</div>
+        <div class="card-desc">Multiple choice questions about nature</div>
+        <div class="card-stars" id="stars-3">☆☆☆</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-review" id="btn-review">📚 Vocabulary Review · Repaso de Vocabulario</button>
+</section>
+
+<!-- ── WORD MATCH ────────────────────────────── -->
+<section id="screen-match">
+  <div class="game-header">
+    <button class="btn-back" id="match-back">← Back</button>
+    <span class="header-title">🃏 Word Match</span>
+    <span class="header-score" id="match-score">⭐ 0</span>
+  </div>
+  <div class="match-instructions">Click an emoji card, then click its matching English word!</div>
+  <div class="match-round-info" id="match-round-info">Round 1 · Match all 8 pairs</div>
+  <div class="match-grid" id="match-grid"></div>
+  <div class="match-feedback" id="match-feedback"></div>
+</section>
+
+<!-- ── FILL THE BLANK ────────────────────────── -->
+<section id="screen-fill">
+  <div class="game-header">
+    <button class="btn-back" id="fill-back">← Back</button>
+    <span class="header-title">✏️ Fill the Blank</span>
+    <span class="header-score" id="fill-score">⭐ 0</span>
+  </div>
+  <div class="fill-q-counter" id="fill-counter">Question 1 / 12</div>
+  <div class="fill-progress">
+    <div class="fill-progress-bar">
+      <div class="fill-progress-fill" id="fill-prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="fill-sentence-wrap">
+    <div class="fill-sentence" id="fill-sentence"></div>
+  </div>
+  <div class="fill-options" id="fill-options"></div>
+  <div class="fill-hint-area">
+    <button class="btn-hint" id="btn-hint">💡 Show hint in Spanish</button>
+    <div class="hint-text" id="hint-text"></div>
+  </div>
+  <div class="fill-feedback" id="fill-feedback"></div>
+</section>
+
+<!-- ── QUIZ ──────────────────────────────────── -->
+<section id="screen-quiz">
+  <div class="game-header">
+    <button class="btn-back" id="quiz-back">← Back</button>
+    <span class="header-title">🧠 Quiz Time</span>
+    <span class="header-score" id="quiz-score">⭐ 0</span>
+  </div>
+  <div class="quiz-q-counter" id="quiz-counter">Question 1 / 15</div>
+  <div class="quiz-progress">
+    <div class="fill-progress-bar">
+      <div class="fill-progress-fill" id="quiz-prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-emoji-big" id="quiz-emoji">🌋</div>
+    <div class="quiz-question" id="quiz-question"></div>
+  </div>
+  <div class="quiz-options" id="quiz-options"></div>
+  <div class="quiz-feedback" id="quiz-feedback"></div>
+</section>
+
+<!-- ── VOCABULARY REVIEW ─────────────────────── -->
+<section id="screen-review">
+  <div class="game-header">
+    <button class="btn-back" id="review-back">← Back</button>
+    <span class="header-title">📚 Vocabulary Review</span>
+    <span></span>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="places">🌋 Places</button>
+    <button class="tab-btn" data-tab="adjectives">💨 Adjectives</button>
+    <button class="tab-btn" data-tab="park">🏕️ Park Words</button>
+    <button class="tab-btn" data-tab="environment">♻️ Environment</button>
+  </div>
+  <div class="review-grid" id="review-grid"></div>
+</section>
+
+<!-- ── RESULT ────────────────────────────────── -->
+<section id="screen-result">
+  <div class="result-content">
+    <div class="result-mascot" id="result-mascot">🌟</div>
+    <div class="result-title" id="result-title">Well done!</div>
+    <div class="result-score" id="result-score">
+      <span class="big-score" id="result-big">0/0</span>
+      <span id="result-pct">0% correct</span>
+    </div>
+    <div class="result-stars" id="result-stars"></div>
+    <div class="result-btns">
+      <button class="btn-primary" id="btn-retry">🔄 Play Again</button>
+      <button class="btn-secondary" id="btn-hub">🏠 Back to Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── TOAST ─────────────────────────────────── -->
+<div id="toast"></div>
+
+<script>
+// ── VOCABULARY DATA ────────────────────────────────────────────────────────
+
+const PLACES = [
+  { word:"volcano",      emoji:"🌋", hint:"volcán",          example:"Arenal is a famous ___ in Costa Rica." },
+  { word:"forest",       emoji:"🌳", hint:"bosque",          example:"Howler monkeys live in the ___." },
+  { word:"river",        emoji:"🏞️", hint:"río",             example:"The ___ has bright blue water." },
+  { word:"ocean",        emoji:"🌊", hint:"océano",          example:"Sea turtles swim in the ___." },
+  { word:"waterfall",    emoji:"💧", hint:"catarata",        example:"The ___ was very tall and beautiful." },
+  { word:"cave",         emoji:"🕳️", hint:"cueva",           example:"Bats live inside the dark ___." },
+  { word:"mountain",     emoji:"⛰️", hint:"montaña",         example:"We hiked to the top of the ___." },
+  { word:"beach",        emoji:"🏖️", hint:"playa",           example:"Sea turtles lay eggs on the ___." },
+  { word:"swamp",        emoji:"🐊", hint:"pantano",         example:"Crocodiles hide in the ___." },
+  { word:"cloud forest", emoji:"☁️", hint:"bosque nuboso",  example:"Monteverde has a beautiful ___." },
+  { word:"national park",emoji:"🏕️", hint:"parque nacional",example:"Manuel Antonio is a famous ___." },
+  { word:"trail",        emoji:"🥾", hint:"sendero",         example:"We walked along the jungle ___." },
+];
+
+const ADJECTIVES = [
+  { word:"high",       emoji:"📏",  hint:"alto/a",          example:"The waterfall is very ___." },
+  { word:"wild",       emoji:"🐆",  hint:"salvaje",         example:"The jaguar is a ___ animal." },
+  { word:"low",        emoji:"⬇️",  hint:"bajo/a",          example:"The river is ___ in dry season." },
+  { word:"fast",       emoji:"💨",  hint:"rápido/a",        example:"The river current is very ___." },
+  { word:"tiny",       emoji:"🐜",  hint:"pequeño/a",       example:"The poison dart frog is ___." },
+  { word:"poisonous",  emoji:"☠️",  hint:"venenoso/a",      example:"Some frogs in Costa Rica are ___." },
+  { word:"deep",       emoji:"🌊",  hint:"profundo/a",      example:"The Pacific Ocean is very ___." },
+  { word:"thick",      emoji:"🌿",  hint:"espeso/a",        example:"The ___ jungle blocks the sunlight." },
+  { word:"colorful",   emoji:"🦜",  hint:"colorido/a",      example:"The macaw is a ___ bird." },
+  { word:"quiet",      emoji:"🤫",  hint:"tranquilo/a",     example:"The cloud forest is ___ and peaceful." },
+  { word:"hot",        emoji:"🌡️",  hint:"caliente",        example:"The beach is very ___ in summer." },
+  { word:"humid",      emoji:"💦",  hint:"húmedo/a",        example:"The rainforest is ___ and warm." },
+  { word:"endangered", emoji:"⚠️",  hint:"en peligro",      example:"The tapir is an ___ animal." },
+  { word:"dense",      emoji:"🌲",  hint:"denso/a",         example:"The ___ vegetation hides many animals." },
+];
+
+const PARK_VOCAB = [
+  { word:"habitat",      emoji:"🏠",  hint:"hábitat",          example:"Each animal needs a specific ___ to survive." },
+  { word:"species",      emoji:"🦋",  hint:"especie",           example:"Costa Rica protects many ___ of animals." },
+  { word:"protect",      emoji:"🛡️",  hint:"proteger",          example:"Rangers help ___ wildlife in the parks." },
+  { word:"wildlife",     emoji:"🐾",  hint:"fauna silvestre",   example:"National parks preserve the ___." },
+  { word:"conservation", emoji:"♻️",  hint:"conservación",      example:"___ keeps nature safe for the future." },
+  { word:"biodiversity", emoji:"🦁",  hint:"biodiversidad",     example:"Corcovado has incredible ___." },
+  { word:"ecosystem",    emoji:"🔄",  hint:"ecosistema",        example:"A rainforest is a complex ___." },
+  { word:"ranger",       emoji:"👮",  hint:"guardabosque",      example:"A ___ patrols and protects the park." },
+  { word:"migrate",      emoji:"🦅",  hint:"migrar",            example:"Many birds ___ to Costa Rica every winter." },
+  { word:"predator",     emoji:"🦁",  hint:"depredador",        example:"The jaguar is the top ___ here." },
+  { word:"prey",         emoji:"🐰",  hint:"presa",             example:"The rabbit is the ___ of the fox." },
+  { word:"canopy",       emoji:"🌳",  hint:"dosel",             example:"Monkeys live in the ___ of the rainforest." },
+  { word:"observe",      emoji:"👀",  hint:"observar",          example:"We ___ the birds with binoculars." },
+  { word:"native",       emoji:"🌱",  hint:"nativo/a",          example:"The quetzal is ___ to Costa Rica." },
+  { word:"extinct",      emoji:"💀",  hint:"extinto/a",         example:"We must protect animals before they go ___." },
+];
+
+const ENV_VOCAB = [
+  { word:"pollution",      emoji:"🏭", hint:"contaminación",  example:"___ harms rivers and oceans." },
+  { word:"recycle",        emoji:"♻️", hint:"reciclar",        example:"We ___ bottles to protect nature." },
+  { word:"climate",        emoji:"🌡️", hint:"clima",           example:"The ___ of Costa Rica is tropical." },
+  { word:"deforestation",  emoji:"🪚", hint:"deforestación",  example:"___ destroys animal habitats." },
+  { word:"renewable",      emoji:"☀️", hint:"renovable",       example:"Solar energy is a ___ resource." },
+  { word:"sustainable",    emoji:"🌱", hint:"sostenible",      example:"___ farming protects the environment." },
+  { word:"carbon",         emoji:"💨", hint:"carbono",         example:"Trees absorb ___ dioxide." },
+  { word:"endangered",     emoji:"⚠️", hint:"en peligro",      example:"The jaguar is an ___ species." },
+];
+
+const CLASS_PHRASES = [
+  { word:"Can you repeat that?",    emoji:"🔁", hint:"¿Puede repetir eso?",      example:"Say this when you need to hear again." },
+  { word:"I don't understand.",     emoji:"🤷", hint:"No entiendo.",              example:"Say this when something is confusing." },
+  { word:"What does ___ mean?",     emoji:"❓", hint:"¿Qué significa ___?",       example:"Ask about a new word." },
+  { word:"How do you spell that?",  emoji:"✏️", hint:"¿Cómo se escribe eso?",    example:"Ask about spelling." },
+  { word:"Listen carefully.",       emoji:"👂", hint:"Escucha con cuidado.",      example:"Teacher instruction." },
+  { word:"Choose the correct answer.",emoji:"☑️",hint:"Elige la respuesta correcta.",example:"Exam instruction." },
+  { word:"Fill in the blank.",      emoji:"📝", hint:"Llena el espacio en blanco.",example:"Exam instruction." },
+  { word:"Match the words.",        emoji:"🔗", hint:"Une las palabras.",         example:"Exam instruction." },
+];
+
+// ── QUESTION BANKS ────────────────────────────────────────────────────────
+
+const FILL_QUESTIONS = [
+  { sentence:"Costa Rica has many active ___ that are still erupting today.", blank:"volcano",      options:["volcano","ocean","cave","trail"] },
+  { sentence:"Howler monkeys make loud calls from deep inside the ___.", blank:"forest",       options:["forest","beach","swamp","cave"] },
+  { sentence:"The ___ at Rio Celeste has a beautiful bright blue color.", blank:"river",        options:["river","cloud forest","trail","mountain"] },
+  { sentence:"Sea turtles swim across the ___ and return to the same beach.", blank:"ocean",        options:["ocean","swamp","waterfall","forest"] },
+  { sentence:"We could hear the ___ from far away — the water fell from high rocks.", blank:"waterfall",    options:["waterfall","cave","volcano","trail"] },
+  { sentence:"Bats use the dark ___ as their home during the day.", blank:"cave",          options:["cave","beach","river","ocean"] },
+  { sentence:"The clouds always cover the top of the ___ near Monteverde.", blank:"cloud forest",  options:["cloud forest","swamp","national park","trail"] },
+  { sentence:"Manuel Antonio is a famous ___ that protects many animals.", blank:"national park", options:["national park","mountain","beach","river"] },
+  { sentence:"The jaguar is a ___ animal that lives deep in the jungle.", blank:"wild",          options:["wild","tiny","quiet","low"] },
+  { sentence:"The poison dart frog is very ___ but very dangerous.", blank:"tiny",          options:["tiny","high","wild","dense"] },
+  { sentence:"Some frogs in Costa Rica are ___ — you must never touch them!", blank:"poisonous",    options:["poisonous","colorful","quiet","humid"] },
+  { sentence:"The macaw is one of the most ___ birds you will ever see.", blank:"colorful",     options:["colorful","tiny","low","fast"] },
+  { sentence:"Corcovado park has one of the most ___ jungles in the world.", blank:"dense",         options:["dense","high","fast","quiet"] },
+  { sentence:"The tapir is an ___ animal — there are very few left.", blank:"endangered",    options:["endangered","wild","colorful","dense"] },
+  { sentence:"Monkeys swing from the ___ high above the forest floor.", blank:"canopy",        options:["canopy","trail","habitat","swamp"] },
+  { sentence:"Many birds ___ to Costa Rica every year from North America.", blank:"migrate",       options:["migrate","protect","recycle","observe"] },
+  { sentence:"Rangers help ___ the animals and plants inside national parks.", blank:"protect",       options:["protect","migrate","observe","extinct"] },
+  { sentence:"Each animal needs a ___ with the right food, water, and shelter.", blank:"habitat",       options:["habitat","species","ecosystem","predator"] },
+  { sentence:"We need to ___ plastic bottles to protect our environment.", blank:"recycle",       options:["recycle","pollute","extinct","deforest"] },
+  { sentence:"Cutting down too many trees causes ___, which destroys habitats.", blank:"deforestation", options:["deforestation","conservation","migration","biodiversity"] },
+];
+
+const QUIZ_QUESTIONS = [
+  { q:"Which word describes a very small animal like a poison dart frog?", emoji:"🐜", opts:[{t:"tiny",c:true},{t:"high",c:false},{t:"wild",c:false},{t:"deep",c:false}] },
+  { q:"What is a 'volcano'? (¿Qué es un volcán?)", emoji:"🌋", opts:[{t:"A mountain that can erupt 🌋",c:true},{t:"A big river 🏞️",c:false},{t:"An ocean animal 🐠",c:false},{t:"A dark cave 🕳️",c:false}] },
+  { q:"What does a 'ranger' (guardabosque) do?", emoji:"👮", opts:[{t:"Protects wildlife in national parks 🛡️",c:true},{t:"Sells food to tourists 🍔",c:false},{t:"Builds roads through forests 🚧",c:false},{t:"Catches and sells animals 🎯",c:false}] },
+  { q:"What does 'poisonous' mean? (¿Qué significa venenoso?)", emoji:"☠️", opts:[{t:"Can make you very sick or die ☠️",c:true},{t:"Very colorful and beautiful 🌈",c:false},{t:"Very small and cute 🐜",c:false},{t:"Very fast and strong 💨",c:false}] },
+  { q:"What does 'migrate' mean? (¿Qué significa migrar?)", emoji:"🦅", opts:[{t:"Travel to a different place each season 🦅",c:true},{t:"Sleep all winter underground 😴",c:false},{t:"Eat large amounts of food 🍎",c:false},{t:"Build a large nest high up 🪹",c:false}] },
+  { q:"Which adjective describes a very tall mountain or waterfall?", emoji:"⛰️", opts:[{t:"high ⬆️",c:true},{t:"low ⬇️",c:false},{t:"tiny 🐜",c:false},{t:"quiet 🤫",c:false}] },
+  { q:"What is 'deforestation'? (¿Qué es la deforestación?)", emoji:"🪚", opts:[{t:"Cutting down too many trees 🪚🌳",c:true},{t:"Planting new trees in the forest 🌱",c:false},{t:"Protecting wild animals 🛡️",c:false},{t:"Cleaning polluted rivers 🌊",c:false}] },
+  { q:"What does 'predator' (depredador) mean?", emoji:"🦁", opts:[{t:"An animal that hunts other animals 🦁",c:true},{t:"An animal that only eats plants 🌿",c:false},{t:"An animal that migrates south 🦅",c:false},{t:"An animal that lives underground 🪱",c:false}] },
+  { q:"Monteverde is famous for its...", emoji:"☁️", opts:[{t:"Cloud forest ☁️🌳",c:true},{t:"Hot sandy desert 🏜️",c:false},{t:"Snowy mountain peaks ❄️",c:false},{t:"Deep underground caves 🕳️",c:false}] },
+  { q:"What is 'biodiversity'? (¿Qué es la biodiversidad?)", emoji:"🦋", opts:[{t:"Many different living things in one place 🦋🌺🐸",c:true},{t:"One single type of tree growing 🌲",c:false},{t:"A type of park ranger job 👮",c:false},{t:"A river full of fish 🐟",c:false}] },
+  { q:"What is the 'canopy' of a rainforest? (¿Qué es el dosel?)", emoji:"🌳", opts:[{t:"The top layer of leaves and trees ☂️🌳",c:true},{t:"The roots of trees underground 🌱",c:false},{t:"A walking path through the forest 🥾",c:false},{t:"A beautiful waterfall 💧",c:false}] },
+  { q:"Which sentence uses 'fast' correctly?", emoji:"💨", opts:[{t:"The river current is very fast 🌊",c:true},{t:"The tall mountain is very fast ⛰️",c:false},{t:"The dark cave is very fast 🕳️",c:false},{t:"The thick forest is very fast 🌿",c:false}] },
+  { q:"What does 'conservation' (conservación) mean?", emoji:"♻️", opts:[{t:"Protecting nature for the future ♻️🌿",c:true},{t:"Building more roads and cities 🏗️",c:false},{t:"Cutting trees to sell the wood 🪚",c:false},{t:"Hunting wild animals for sport 🎯",c:false}] },
+  { q:"A poison dart frog is 'tiny'. What does that mean?", emoji:"🐸", opts:[{t:"It is very small 🐜",c:true},{t:"It is very big and heavy 🐘",c:false},{t:"It is very fast and strong 💨",c:false},{t:"It is very loud and noisy 📢",c:false}] },
+  { q:"What does 'endangered' (en peligro) mean?", emoji:"⚠️", opts:[{t:"At risk of disappearing forever ⚠️",c:true},{t:"Very common everywhere 🐓",c:false},{t:"Extinct and already gone 💀",c:false},{t:"Moving to a new place 🦅",c:false}] },
+  { q:"Which is a national park in Costa Rica?", emoji:"🇨🇷", opts:[{t:"Corcovado 🌿",c:true},{t:"Yellowstone 🦬",c:false},{t:"Amazon 🐍",c:false},{t:"Serengeti 🦁",c:false}] },
+  { q:"What does 'recycle' (reciclar) mean?", emoji:"♻️", opts:[{t:"Use materials again ♻️",c:true},{t:"Throw trash in the river 🚮",c:false},{t:"Cut down trees for paper 🪚",c:false},{t:"Buy many new things 🛍️",c:false}] },
+  { q:"The jaguar is an 'endangered' animal. This means...", emoji:"🐆", opts:[{t:"There are very few left and it could disappear ⚠️",c:true},{t:"There are millions of jaguars everywhere 🐆",c:false},{t:"The jaguar already went extinct 💀",c:false},{t:"The jaguar is a friendly pet 🐱",c:false}] },
+  { q:"What does 'humid' (húmedo) mean?", emoji:"💦", opts:[{t:"Very wet and moist in the air 💦",c:true},{t:"Very dry with no water 🏜️",c:false},{t:"Very cold like snow ❄️",c:false},{t:"Very windy and cloudy ⛈️",c:false}] },
+  { q:"Which phrase means 'No entiendo' in English?", emoji:"🤷", opts:[{t:"I don't understand. 🤷",c:true},{t:"Can you repeat that? 🔁",c:false},{t:"Listen carefully. 👂",c:false},{t:"Fill in the blank. ✏️",c:false}] },
+  { q:"What does 'ecosystem' (ecosistema) mean?", emoji:"🔄", opts:[{t:"All living things sharing one environment 🔄🌿",c:true},{t:"A type of delicious tropical food 🍍",c:false},{t:"A science test in school 📚",c:false},{t:"A kind of dangerous weather ⛈️",c:false}] },
+  { q:"What does 'wildlife' (fauna silvestre) mean?", emoji:"🐾", opts:[{t:"Wild animals and plants living in nature 🐾",c:true},{t:"Animals that live in a zoo 🦁",c:false},{t:"Pets that people keep at home 🐕",c:false},{t:"Farm animals like cows and chickens 🐄",c:false}] },
+  { q:"Which word means 'proteger' in English?", emoji:"🛡️", opts:[{t:"protect 🛡️",c:true},{t:"migrate 🦅",c:false},{t:"observe 👀",c:false},{t:"recycle ♻️",c:false}] },
+  { q:"What is a 'habitat' (hábitat)?", emoji:"🏠", opts:[{t:"The natural home of an animal 🏠🐾",c:true},{t:"The food that an animal eats 🍎",c:false},{t:"An animal that hunts other animals 🦁",c:false},{t:"A path through the forest 🥾",c:false}] },
+  { q:"The cloud forest at Monteverde is always 'quiet'. What does quiet mean?", emoji:"🤫", opts:[{t:"Peaceful, not noisy 🤫",c:true},{t:"Very loud and crowded 📢",c:false},{t:"Hot and sunny all day ☀️",c:false},{t:"Fast and dangerous 💨",c:false}] },
+];
+
+// ── GAME STATE ────────────────────────────────────────────────────────────
+
+const GameState = {
+  games: {
+    match: { stars: 0 },
+    fill:  { stars: 0 },
+    quiz:  { stars: 0 },
+  },
+  current: { game: null }
+};
+
+// ── AUDIO ENGINE ─────────────────────────────────────────────────────────
+
+const Audio = (() => {
+  let ctx = null;
+  const get = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; };
+  const play = (freqs, type, vol, spacing) => {
+    try {
+      const c = get();
+      freqs.forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.connect(g); g.connect(c.destination);
+        o.type = type; o.frequency.value = f;
+        const t = c.currentTime + i * spacing;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.start(t); o.stop(t + 0.28);
+      });
+    } catch(e) {}
+  };
+  return {
+    correct:  () => play([523,659,784], 'sine', 0.16, 0.1),
+    wrong:    () => play([150], 'sawtooth', 0.18, 0),
+    match:    () => play([880,1047], 'sine', 0.14, 0.12),
+    fanfare:  () => play([523,659,784,1047], 'triangle', 0.14, 0.12),
+    click:    () => play([440], 'sine', 0.07, 0),
+  };
+})();
+
+// ── UI HELPERS ───────────────────────────────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('section[id^="screen-"]').forEach(s => s.style.display = 'none');
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  el.scrollTop = 0;
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'success', ms = 1600) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, ms);
+}
+
+function starsText(n) { return ['☆☆☆','⭐☆☆','⭐⭐☆','⭐⭐⭐'][n] || '☆☆☆'; }
+
+function calcStars(score, total) {
+  const p = score / total;
+  return p >= 0.9 ? 3 : p >= 0.7 ? 2 : p >= 0.5 ? 1 : 0;
+}
+
+function updateHub() {
+  const g = GameState.games;
+  document.getElementById('stars-1').textContent = starsText(g.match.stars);
+  document.getElementById('stars-2').textContent = starsText(g.fill.stars);
+  document.getElementById('stars-3').textContent = starsText(g.quiz.stars);
+  const total = g.match.stars + g.fill.stars + g.quiz.stars;
+  document.getElementById('total-stars').textContent = total;
+  const pct = Math.round((total / 9) * 100);
+  document.getElementById('overall-fill').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent = pct + '% complete';
+}
+
+function goHub() { updateHub(); showScreen('screen-hub'); }
+
+function showResult(gameKey, score, total) {
+  const stars = calcStars(score, total);
+  GameState.games[gameKey].stars = Math.max(GameState.games[gameKey].stars, stars);
+  GameState.current.game = gameKey;
+  GameState.current._lastScore = score;
+  GameState.current._lastTotal = total;
+  saveProgress();
+
+  const pct = Math.round((score / total) * 100);
+  const mascots = ['😢','😅','🙂','🌟'];
+  const titles  = ['Keep practicing! 💪', 'Good effort! 👍', 'Well done! 🎉', 'Amazing! You\'re a star! ⭐'];
+  document.getElementById('result-mascot').textContent = mascots[stars];
+  document.getElementById('result-title').textContent  = titles[stars];
+  document.getElementById('result-big').textContent    = `${score} / ${total}`;
+  document.getElementById('result-pct').textContent    = `${pct}% correct`;
+
+  const stEl = document.getElementById('result-stars');
+  stEl.innerHTML = [1,2,3].map(n =>
+    `<span class="star ${n <= stars ? '' : 'empty'}" style="animation-delay:${(n-1)*0.2}s">${n <= stars ? '⭐' : '☆'}</span>`
+  ).join('');
+
+  showScreen('screen-result');
+  if (stars >= 2) setTimeout(() => Audio.fanfare(), 300);
+}
+
+// ── PERSISTENCE ──────────────────────────────────────────────────────────
+
+function saveProgress() {
+  try { localStorage.setItem('cr_eng_v1', JSON.stringify(GameState.games)); } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('cr_eng_v1');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    ['match','fill','quiz'].forEach(k => {
+      if (data[k]) GameState.games[k] = { stars: data[k].stars || 0 };
+    });
+  } catch(e) {}
+}
+
+// ── WORD MATCH GAME ──────────────────────────────────────────────────────
+
+const MatchGame = (() => {
+  let selected = null;
+  let matched = new Set();
+  let score = 0, total = 0;
+  let pairs = [];
+
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+  function start() {
+    const pool = shuffle([...PLACES, ...ADJECTIVES]);
+    pairs = pool.slice(0, 8);
+    selected = null;
+    matched.clear();
+    score = 0;
+    total = pairs.length;
+    document.getElementById('match-score').textContent = '⭐ 0';
+    document.getElementById('match-feedback').textContent = '';
+    document.getElementById('match-round-info').textContent = `Match all ${total} pairs`;
+    render();
+    showScreen('screen-match');
+  }
+
+  function render() {
+    const grid = document.getElementById('match-grid');
+    grid.innerHTML = '';
+
+    const emojiCol = shuffle(pairs.map((p, i) => ({ id: i, type: 'emoji', word: p.word, emoji: p.emoji, hint: p.hint })));
+    const wordCol  = shuffle(pairs.map((p, i) => ({ id: i, type: 'word',  word: p.word })));
+
+    // Interleave: left col = emojis, right col = words (CSS grid 2-col)
+    const rows = Math.max(emojiCol.length, wordCol.length);
+    for (let i = 0; i < rows; i++) {
+      if (emojiCol[i]) grid.appendChild(makeCard(emojiCol[i]));
+      if (wordCol[i])  grid.appendChild(makeCard(wordCol[i]));
+    }
+  }
+
+  function makeCard(card) {
+    const el = document.createElement('div');
+    el.className = 'match-card';
+    el.dataset.id = card.id;
+    el.dataset.type = card.type;
+    if (card.type === 'emoji') {
+      el.innerHTML = `<span class="card-emoji-lg">${card.emoji}</span><span class="card-hint">${card.hint}</span>`;
+    } else {
+      el.textContent = card.word;
+    }
+    el.addEventListener('click', () => handleClick(el, card));
+    return el;
+  }
+
+  function handleClick(el, card) {
+    if (el.classList.contains('correct') || el.classList.contains('disabled')) return;
+    Audio.click();
+
+    if (!selected) {
+      selected = { el, card };
+      el.classList.add('selected');
+      return;
+    }
+    if (selected.el === el) {
+      el.classList.remove('selected');
+      selected = null;
+      return;
+    }
+    // Same type — swap selection
+    if (selected.card.type === card.type) {
+      selected.el.classList.remove('selected');
+      selected = { el, card };
+      el.classList.add('selected');
+      return;
+    }
+    // Check match
+    const a = selected, b = { el, card };
+    a.el.classList.remove('selected');
+    if (a.card.id === b.card.id) {
+      [a.el, b.el].forEach(e => { e.classList.add('correct'); });
+      matched.add(card.id);
+      score++;
+      document.getElementById('match-score').textContent = `⭐ ${score}`;
+      document.getElementById('match-feedback').textContent = '✅ Great match!';
+      Audio.match();
+      if (matched.size === total) setTimeout(endRound, 700);
+    } else {
+      [a.el, b.el].forEach(e => {
+        e.classList.add('wrong');
+        setTimeout(() => e.classList.remove('wrong'), 400);
+      });
+      Audio.wrong();
+      document.getElementById('match-feedback').textContent = '❌ Try again!';
+    }
+    selected = null;
+  }
+
+  function endRound() {
+    showResult('match', score, total);
+  }
+
+  return { start };
+})();
+
+// ── FILL THE BLANK GAME ──────────────────────────────────────────────────
+
+const FillGame = (() => {
+  let pool = [], idx = 0, score = 0, total = 12;
+  let hintShown = false;
+  let advancing = false;
+
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+  function start() {
+    pool = shuffle([...FILL_QUESTIONS]);
+    idx = 0; score = 0; hintShown = false; advancing = false;
+    total = Math.min(pool.length, 12);
+    document.getElementById('fill-score').textContent = '⭐ 0';
+    render();
+    showScreen('screen-fill');
+  }
+
+  function render() {
+    if (idx >= total) { showResult('fill', score, total); return; }
+    advancing = false; hintShown = false;
+    const q = pool[idx];
+    document.getElementById('fill-counter').textContent = `Question ${idx + 1} / ${total}`;
+    document.getElementById('fill-prog-fill').style.width = (idx / total * 100) + '%';
+    document.getElementById('fill-feedback').textContent = '';
+    document.getElementById('hint-text').style.display = 'none';
+    document.getElementById('btn-hint').textContent = '💡 Show hint in Spanish';
+
+    // Render sentence with blank
+    document.getElementById('fill-sentence').innerHTML =
+      q.sentence.replace(q.blank, `<span class="blank-slot" id="blank-slot">???</span>`);
+
+    // Render options
+    const container = document.getElementById('fill-options');
+    container.innerHTML = '';
+    shuffle(q.options).forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'fill-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => answer(btn, opt, q));
+      container.appendChild(btn);
+    });
+  }
+
+  function answer(btn, chosen, q) {
+    if (advancing) return;
+    advancing = true;
+    document.querySelectorAll('.fill-btn').forEach(b => b.disabled = true);
+    const slot = document.getElementById('blank-slot');
+    if (chosen === q.blank) {
+      btn.classList.add('correct');
+      if (slot) { slot.textContent = q.blank; slot.classList.add('correct'); }
+      score++;
+      document.getElementById('fill-score').textContent = `⭐ ${score}`;
+      document.getElementById('fill-feedback').innerHTML = '✅ Correct!';
+      Audio.correct();
+      showToast('Correct! 🌟', 'success');
+    } else {
+      btn.classList.add('wrong');
+      if (slot) { slot.textContent = q.blank; slot.classList.add('correct'); }
+      document.querySelectorAll('.fill-btn').forEach(b => {
+        if (b.textContent === q.blank) b.classList.add('correct');
+      });
+      Audio.wrong();
+      document.getElementById('fill-feedback').innerHTML = `❌ Answer: <strong>${q.blank}</strong>`;
+      showToast('Not quite! 💪', 'error');
+    }
+    idx++;
+    setTimeout(render, 2000);
+  }
+
+  function toggleHint() {
+    const q = pool[idx];
+    if (!q) return;
+    const allWords = [...PLACES, ...ADJECTIVES, ...PARK_VOCAB, ...ENV_VOCAB];
+    const entry = allWords.find(e => e.word === q.blank);
+    const hintEl = document.getElementById('hint-text');
+    const btnEl  = document.getElementById('btn-hint');
+    if (!hintShown) {
+      hintEl.textContent = entry ? `"${q.blank}" = "${entry.hint}" en español` : 'No hint available.';
+      hintEl.style.display = 'block';
+      btnEl.textContent = '🙈 Hide hint';
+      hintShown = true;
+    } else {
+      hintEl.style.display = 'none';
+      btnEl.textContent = '💡 Show hint in Spanish';
+      hintShown = false;
+    }
+  }
+
+  return { start, toggleHint };
+})();
+
+// ── QUIZ GAME ─────────────────────────────────────────────────────────────
+
+const QuizGame = (() => {
+  let pool = [], idx = 0, score = 0, total = 15;
+  let answered = false;
+
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+  function start() {
+    pool = shuffle([...QUIZ_QUESTIONS]);
+    idx = 0; score = 0; answered = false;
+    total = Math.min(pool.length, 15);
+    document.getElementById('quiz-score').textContent = '⭐ 0';
+    render();
+    showScreen('screen-quiz');
+  }
+
+  function render() {
+    if (idx >= total) { showResult('quiz', score, total); return; }
+    answered = false;
+    const q = pool[idx];
+    document.getElementById('quiz-counter').textContent = `Question ${idx + 1} / ${total}`;
+    document.getElementById('quiz-prog-fill').style.width = (idx / total * 100) + '%';
+    document.getElementById('quiz-emoji').textContent = q.emoji;
+    document.getElementById('quiz-question').textContent = q.q;
+    document.getElementById('quiz-feedback').textContent = '';
+
+    const container = document.getElementById('quiz-options');
+    container.innerHTML = '';
+    shuffle(q.opts).forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-btn';
+      btn.textContent = opt.t;
+      btn.addEventListener('click', () => answer(btn, opt, q));
+      container.appendChild(btn);
+    });
+  }
+
+  function answer(btn, opt, q) {
+    if (answered) return;
+    answered = true;
+    document.querySelectorAll('.quiz-btn').forEach(b => b.disabled = true);
+    if (opt.c) {
+      btn.classList.add('correct');
+      score++;
+      document.getElementById('quiz-score').textContent = `⭐ ${score}`;
+      document.getElementById('quiz-feedback').textContent = '🌟 Excellent! That\'s right!';
+      Audio.correct();
+      showToast('Correct! 🎉', 'success');
+    } else {
+      btn.classList.add('wrong');
+      const correctOpt = q.opts.find(o => o.c);
+      document.querySelectorAll('.quiz-btn').forEach(b => {
+        if (b.textContent === correctOpt.t) b.classList.add('correct');
+      });
+      Audio.wrong();
+      document.getElementById('quiz-feedback').innerHTML = `💙 Correct answer: <strong>${correctOpt.t}</strong>`;
+      showToast('Keep going! 💪', 'error');
+    }
+    idx++;
+    setTimeout(render, 2200);
+  }
+
+  return { start };
+})();
+
+// ── VOCABULARY REVIEW ─────────────────────────────────────────────────────
+
+const ReviewGame = (() => {
+  const tabs = {
+    places:      PLACES,
+    adjectives:  ADJECTIVES,
+    park:        PARK_VOCAB,
+    environment: [...ENV_VOCAB, ...CLASS_PHRASES],
+  };
+  let activeTab = 'places';
+
+  function render(tab) {
+    if (tab) activeTab = tab;
+    const data = tabs[activeTab];
+    const grid = document.getElementById('review-grid');
+    grid.innerHTML = data.map(item => `
+      <div class="review-card">
+        <span class="review-emoji">${item.emoji || '📝'}</span>
+        <span class="review-word">${item.word}</span>
+        <span class="review-hint">${item.hint}</span>
+        <span class="review-extra">${item.example || ''}</span>
+      </div>
+    `).join('');
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    render();
+  }
+
+  return { render, switchTab };
+})();
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+
+function init() {
+  loadProgress();
+  updateHub();
+  showScreen('screen-hub');
+
+  document.getElementById('card-1').addEventListener('click', () => { Audio.click(); MatchGame.start(); });
+  document.getElementById('card-2').addEventListener('click', () => { Audio.click(); FillGame.start(); });
+  document.getElementById('card-3').addEventListener('click', () => { Audio.click(); QuizGame.start(); });
+  document.getElementById('btn-review').addEventListener('click', () => {
+    Audio.click();
+    ReviewGame.render('places');
+    showScreen('screen-review');
+  });
+
+  document.getElementById('match-back').addEventListener('click', () => { Audio.click(); goHub(); });
+  document.getElementById('fill-back').addEventListener('click',  () => { Audio.click(); goHub(); });
+  document.getElementById('quiz-back').addEventListener('click',  () => { Audio.click(); goHub(); });
+  document.getElementById('review-back').addEventListener('click',() => { Audio.click(); goHub(); });
+
+  document.getElementById('btn-hub').addEventListener('click', () => { Audio.click(); goHub(); });
+  document.getElementById('btn-retry').addEventListener('click', () => {
+    Audio.click();
+    const g = GameState.current.game;
+    if (g === 'match') MatchGame.start();
+    else if (g === 'fill') FillGame.start();
+    else if (g === 'quiz') QuizGame.start();
+    else goHub();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => { Audio.click(); ReviewGame.switchTab(btn.dataset.tab); });
+  });
+
+  document.getElementById('btn-hint').addEventListener('click', () => FillGame.toggleHint());
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
